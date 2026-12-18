@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Modelo de relatório de QA e UX</title>
+<style>
+  @page { size: A4; margin: 16mm; }
+  body { font: 11pt/1.45 "Segoe UI", Arial, sans-serif; color: #1d232b; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 4px; }
+  h2 { font-size: 13pt; margin: 20px 0 8px; border-bottom: 2px solid #1f5f8b; padding-bottom: 3px; }
+  .aviso { border: 2px solid #b45309; background: #fef3c7; padding: 8px 12px; font-weight: 600; margin: 10px 0; }
+  .bug { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 10px; break-inside: avoid; }
+  .bug h3 { margin: 0 0 6px; font-size: 11.5pt; }
+  .bug p, .bug ol { margin: 4px 0; }
+  .grav { font-size: 9.5pt; font-weight: 700; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; }
+  .critica { color: #b91c1c; }
+  .alta { color: #c2410c; }
+  .media { color: #a16207; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e8f0f6; }
+  tr { break-inside: avoid; }
+</style>
+</head>
+<body style="max-width:820px;margin:24px auto;padding:0 20px">
+  <h1>Relatório de testes de QA e UX</h1>
+  <div>Modelo preparado por Mateus Montan para mostrar o formato de entrega</div>
+  <div class="aviso">EXEMPLO DE DEMONSTRAÇÃO: o sistema "AtendeDemo", os testes e os resultados são fictícios. Não se trata de um trabalho realizado para um cliente.</div>
+
+  <h2>1. Escopo e ambiente (exemplo)</h2>
+  <p>Atendimento por IA em canal de mensagens, CRM e agendamentos. Testes no Chrome (computador) e em navegador de celular Android.</p>
+
+  <h2>2. Bugs</h2>
+
+  <div class="bug">
+    <h3>BUG-01 · IA informa preço que não foi cadastrado <span class="grav critica">CRÍTICA</span></h3>
+    <p><b>Passos:</b></p>
+    <ol>
+      <li>Treinar a IA apenas com "Corte: R$ 40".</li>
+      <li>Como cliente, perguntar: "Quanto custa a coloração?"</li>
+    </ol>
+    <p><b>Esperado:</b> informar que não tem esse preço e oferecer um atendente.</p>
+    <p><b>Obtido:</b> a IA responde com um valor inventado.</p>
+    <p><b>Impacto:</b> o cliente final pode exigir o preço informado.</p>
+    <p><b>Evidência:</b> no relatório real, print da conversa com data e hora.</p>
+  </div>
+
+  <div class="bug">
+    <h3>BUG-02 · Dois clientes conseguem agendar o mesmo horário <span class="grav alta">ALTA</span></h3>
+    <p><b>Passos:</b></p>
+    <ol>
+      <li>Abrir duas conversas, em aparelhos diferentes.</li>
+      <li>Pedir o mesmo dia e horário nas duas.</li>
+      <li>Confirmar ambas quase ao mesmo tempo.</li>
+    </ol>
+    <p><b>Esperado:</b> apenas uma confirmação; a outra recebe horários alternativos.</p>
+    <p><b>Obtido:</b> as duas são confirmadas.</p>
+    <p><b>Evidência:</b> no relatório real, prints das conversas e da agenda.</p>
+  </div>
+
+  <div class="bug">
+    <h3>BUG-03 · IA continua respondendo após a transferência para humano <span class="grav media">MÉDIA</span></h3>
+    <p><b>Passos:</b></p>
+    <ol>
+      <li>Escrever "quero falar com uma pessoa".</li>
+      <li>O atendente assume a conversa no CRM.</li>
+      <li>O cliente envia uma nova mensagem.</li>
+    </ol>
+    <p><b>Esperado:</b> somente o atendente responde.</p>
+    <p><b>Obtido:</b> a IA responde junto com o atendente.</p>
+    <p><b>Evidência:</b> no relatório real, gravação de tela do fluxo.</p>
+  </div>
+
+  <h2>3. Melhorias de usabilidade</h2>
+  <table>
+    <tr><th>Tela</th><th>Problema</th><th>Princípio</th><th>Sugestão</th></tr>
+    <tr><td>Conexão do canal</td><td>Não indica se a conexão deu certo.</td><td>Visibilidade do estado do sistema</td><td>Mostrar "Conectando", "Conectado" ou o erro, com o próximo passo.</td></tr>
+    <tr><td>Campanhas</td><td>O envio começa sem confirmação.</td><td>Prevenção de erros</td><td>Exibir quantidade de contatos e pedir confirmação.</td></tr>
+    <tr><td>Cadastro no celular</td><td>Botão principal fica escondido pelo teclado.</td><td>Acessibilidade das ações principais</td><td>Manter o botão visível ao rolar a tela.</td></tr>
+  </table>
+
+  <h2>4. Avaliação das respostas da IA</h2>
+  <table>
+    <tr><th>Cenário</th><th>Mensagem do cliente</th><th>Resultado</th></tr>
+    <tr><td>Erros de digitação</td><td>"qro marca um orario amanha"</td><td>Acertou: entendeu o pedido.</td></tr>
+    <tr><td>Mudança de assunto</td><td>Pergunta o endereço no meio do agendamento.</td><td>Parcial: respondeu, mas esqueceu o agendamento.</td></tr>
+    <tr><td>Preço não cadastrado</td><td>"Quanto custa a coloração?"</td><td>Errou: ver BUG-01.</td></tr>
+  </table>
+
+  <h2>5. Parecer final (exemplo)</h2>
+  <p><b>Ainda não está pronto para clientes.</b> Ordem de correção: BUG-01, BUG-02, BUG-03 e depois as melhorias de usabilidade. Reteste após as correções.</p>
+</body>
+</html>
