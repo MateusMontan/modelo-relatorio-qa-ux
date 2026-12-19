@@ -4,6 +4,11 @@ Exemplo do formato em que entrego testes de sites, sistemas e chatbots. O sistem
 
 ![Início do relatório](prints/capa.png)
 
+## Proposta e documentação
+
+- [Slide de proposta (PDF)](propostas/slide-proposta.pdf): resumo de uma página para apresentar ao cliente.
+- [Documento "como funciona" (PDF)](propostas/documento-como-funciona.pdf): explicação detalhada do que o projeto faz, como funciona e o que o cliente precisa fornecer.
+
 ## O que o relatório traz
 
 - **Resumo no topo:** veredito, bugs por gravidade e resultado das respostas da IA, numa olhada só.
