@@ -2,92 +2,404 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Modelo de relatório de QA e UX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de relatório de QA e UX · Mateus Montan</title>
+<meta name="description" content="Modelo de relatório de testes de QA e UX com dados fictícios, preparado por Mateus Montan.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 16mm; }
-  body { font: 11pt/1.45 "Segoe UI", Arial, sans-serif; color: #1d232b; margin: 0; }
-  h1 { font-size: 19pt; margin: 0 0 4px; }
-  h2 { font-size: 13pt; margin: 20px 0 8px; border-bottom: 2px solid #1f5f8b; padding-bottom: 3px; }
-  .aviso { border: 2px solid #b45309; background: #fef3c7; padding: 8px 12px; font-weight: 600; margin: 10px 0; }
-  .bug { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 10px; break-inside: avoid; }
-  .bug h3 { margin: 0 0 6px; font-size: 11.5pt; }
-  .bug p, .bug ol { margin: 4px 0; }
-  .grav { font-size: 9.5pt; font-weight: 700; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; }
-  .critica { color: #b91c1c; }
-  .alta { color: #c2410c; }
-  .media { color: #a16207; }
-  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
-  th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; vertical-align: top; }
-  th { background: #e8f0f6; }
+  :root {
+    --paper: #fbfaf7;
+    --ink: #1b2330;
+    --muted: #4a5565;
+    --line: #d5d9df;
+    --accent: #1f4e6b;
+    --accent-soft: #e7eef3;
+    --crit: #a31d1d;  --crit-bg: #fbeaea;
+    --alta: #a8400a;  --alta-bg: #fcefe3;
+    --media: #7a5200; --media-bg: #fbf1d6;
+    --ok: #1d6a3a;    --ok-bg: #e4f3ea;
+    --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--sans); }
+  .page { max-width: 880px; margin: 0 auto; padding: 0 24px 48px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 5; }
+  .skip:focus { left: 8px; }
+  svg.i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.18em; }
+  svg.i .f { fill: currentColor; stroke: none; }
+
+  /* capa */
+  .capa { border-bottom: 4px solid var(--ink); padding: 40px 0 24px; }
+  .capa .tipo { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; font: 600 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font: 700 clamp(28px, 6vw, 42px)/1.12 var(--serif); margin: 18px 0 14px; letter-spacing: -.01em; }
+  .autor { margin: 0; font-size: 17px; }
+  .autor strong { font-weight: 600; }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0 0; padding: 0; }
+  .meta div { border-top: 1px solid var(--line); padding-top: 8px; }
+  .meta dt { font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .meta dd { margin: 2px 0 0; font-weight: 500; }
+  .aviso { display: flex; gap: 12px; align-items: flex-start; margin: 24px 0 0; padding: 12px 14px; border: 2px solid #8a4a05; background: #fdf0d5; font-weight: 600; font-size: 15px; }
+  .aviso svg { margin-top: 3px; width: 20px; height: 20px; color: #8a4a05; }
+  .aviso p { margin: 0; }
+
+  h2 { font: 700 22px/1.25 var(--serif); margin: 44px 0 14px; display: flex; gap: 12px; align-items: baseline; break-after: avoid; }
+  h2 .n { font: 600 14px/1 var(--mono); color: var(--accent); }
+  h3 { margin: 0; font: 600 17px/1.35 var(--sans); }
+  p { margin: 0 0 10px; }
+
+  /* resumo */
+  .resumo { margin-top: 32px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 0; border: 1px solid var(--ink); background: #fff; }
+  .resumo > * { padding: 18px 20px; }
+  .resumo > * + * { border-left: 1px solid var(--line); }
+  .rotulo { font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .veredito { background: var(--ink); color: #fff; }
+  .veredito .rotulo { color: #c5cedb; }
+  .veredito p.v { font: 700 24px/1.2 var(--serif); margin: 0; }
+  .veredito p.s { font-size: 14px; color: #d9e0ea; margin: 10px 0 0; }
+  .cont { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .cont li { display: flex; align-items: center; gap: 10px; }
+  .cont .num { font: 700 26px/1 var(--serif); min-width: 1ch; }
+  .cont .nome { font-weight: 500; }
+
+  /* selos */
+  .selo { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px 5px 7px; border: 1.5px solid currentColor; border-radius: 3px; white-space: nowrap; }
+  .crit { color: var(--crit); background: var(--crit-bg); }
+  .alta { color: var(--alta); background: var(--alta-bg); }
+  .media { color: var(--media); background: var(--media-bg); }
+  .acertou { color: var(--ok); background: var(--ok-bg); }
+  .parcial { color: var(--media); background: var(--media-bg); }
+  .errou { color: var(--crit); background: var(--crit-bg); }
+
+  /* bugs */
+  .bug { background: #fff; border: 1px solid var(--line); border-left: 8px solid var(--sev); margin: 0 0 22px; padding: 18px 20px 20px; break-inside: avoid; }
+  .bug.s-crit { --sev: var(--crit); } .bug.s-alta { --sev: var(--alta); } .bug.s-media { --sev: var(--media); }
+  .bug header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+  .bug .id { font: 600 13px/1 var(--mono); color: var(--muted); }
+  .bug header h3 { flex-basis: 100%; }
+  .bug h4 { font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .bug ol { margin: 0; padding-left: 22px; }
+  .bug li { margin-bottom: 2px; }
+  .eo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .eo > div { padding: 10px 12px; border: 1px solid var(--line); }
+  .eo .esp { background: var(--ok-bg); border-color: #a9d2b8; }
+  .eo .obt { background: var(--crit-bg); border-color: #e3b0b0; }
+  .eo h4 { margin: 0 0 4px; color: inherit; }
+  .eo .esp h4 { color: var(--ok); } .eo .obt h4 { color: var(--crit); }
+  .eo p { margin: 0; }
+  .impacto { margin: 12px 0 0; }
+
+  /* evidências */
+  figure.ev { margin: 16px 0 0; border: 1px dashed #8a93a1; background: #f1f3f6; padding: 12px; }
+  figure.ev figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  figure.ev figcaption b { font: 600 11px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+  .tela { background: #fff; border: 1px solid #b8bfc9; border-radius: 6px; overflow: hidden; max-width: 460px; width: 100%; margin: 0 auto; font-size: 14px; }
+  .barra { background: #2d3a4b; color: #fff; font-size: 12px; padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; }
+  .chat { padding: 10px; display: grid; gap: 8px; }
+  .msg { max-width: 82%; padding: 7px 10px; border-radius: 10px; line-height: 1.4; }
+  .msg small { display: block; font: 600 10px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .cli { justify-self: end; background: #dbe7f0; border-bottom-right-radius: 2px; }
+  .ia { justify-self: start; background: #eceef2; border-bottom-left-radius: 2px; }
+  .hum { justify-self: start; background: #e0f0e6; border-bottom-left-radius: 2px; }
+  .marca { outline: 2px solid var(--crit); outline-offset: 2px; }
+  .nota { font-size: 12px; font-weight: 600; color: var(--crit); display: flex; gap: 6px; align-items: flex-start; padding: 0 2px; }
+  .agenda { padding: 10px; }
+  .agenda .dia { font: 600 12px/1 var(--mono); color: var(--muted); margin-bottom: 8px; }
+  .slot { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: start; border-top: 1px solid var(--line); padding: 8px 0; }
+  .slot .h { font: 600 12px/1.5 var(--mono); color: var(--muted); }
+  .res { padding: 6px 10px; border-left: 4px solid var(--accent); background: var(--accent-soft); margin-bottom: 4px; font-size: 13px; }
+  .res.dup { border-left-color: var(--crit); background: var(--crit-bg); }
+  .vazio { color: #5b6574; font-size: 13px; }
+
+  /* tabelas */
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 15px; }
+  caption { text-align: left; font-size: 14px; color: var(--muted); padding-bottom: 8px; caption-side: top; }
+  th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--ink); color: #fff; font: 600 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  tbody th { font-weight: 600; }
   tr { break-inside: avoid; }
+  td .selo { display: flex; width: fit-content; margin-bottom: 6px; }
+
+  .parecer { border-left: 6px solid var(--ink); padding: 4px 0 4px 18px; font-size: 17px; }
+  .parecer p:first-child { font: 700 21px/1.3 var(--serif); }
+  .rodape { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  @media (min-width: 800px) {
+    .bug { display: grid; grid-template-columns: minmax(0,1fr) 300px; column-gap: 22px; }
+    .bug header { grid-column: 1 / -1; }
+    .bug figure.ev { margin: 0; align-self: start; }
+  }
+  @media (max-width: 720px) {
+    .page { padding: 0 16px 36px; }
+    .capa { padding-top: 28px; }
+    .meta { grid-template-columns: 1fr; gap: 10px; }
+    .resumo { grid-template-columns: 1fr; }
+    .resumo > * + * { border-left: 0; border-top: 1px solid var(--line); }
+    .eo { grid-template-columns: 1fr; }
+    .bug { padding: 14px 14px 16px; border-left-width: 6px; }
+    h2 { font-size: 20px; margin-top: 36px; }
+    .msg { max-width: 92%; }
+
+    table, tbody, tr, th, td { display: block; }
+    table { border: 0; background: transparent; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--accent); margin-bottom: 12px; padding: 4px 0; }
+    th, td { border: 0; padding: 6px 14px; }
+    td::before, tbody th[scope="row"]::before { content: attr(data-label); display: block; font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    tbody th { font-size: 16px; }
+    tbody th[scope="row"]::before { content: attr(data-label); }
+  }
+
+  @media print {
+    @page { size: A4; margin: 13mm 14mm; }
+    body { font-size: 12.5px; line-height: 1.45; }
+    table { font-size: 12.5px; }
+    .tela { font-size: 11.5px; }
+    .msg { padding: 4px 8px; }
+    .chat { gap: 5px; padding: 8px; }
+    figure.ev { padding: 8px; }
+    figure.ev figcaption { margin-top: 6px; font-size: 11.5px; }
+    .bug h4 { margin-top: 8px; }
+    .bug .eo { gap: 8px; }
+    .capa { padding-top: 0; }
+    h1 { margin: 10px 0 8px; }
+    .meta { margin-top: 14px; }
+    .aviso { margin-top: 14px; padding: 9px 12px; }
+    .resumo { margin-top: 18px; }
+    .veredito p.v { font-size: 21px; }
+    .veredito p.s { margin-top: 6px; }
+    h2 { margin: 16px 0 8px; }
+    .bug { margin-bottom: 10px; }
+    .intro-bugs { font-size: 12.5px !important; break-inside: avoid; }
+    .bug .eo > div { padding: 7px 10px; }
+    .resumo > * { padding: 14px 16px; }
+    .capa { padding-bottom: 16px; }
+    .intro-bugs { break-after: avoid; }
+    h2 { margin-top: 20px; }
+    .bug { display: grid; grid-template-columns: minmax(0,1fr) 280px; column-gap: 16px; }
+    .bug header { grid-column: 1 / -1; }
+    .bug figure.ev { margin: 0; align-self: start; }
+    table { break-inside: avoid; }
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { max-width: none; padding: 0; }
+    .capa { padding-top: 0; }
+    .skip, .rodape a { display: none; }
+
+    .resumo, .parecer, figure.ev, .tela, tr { break-inside: avoid; }
+    .bug { margin-bottom: 14px; padding: 14px 16px 16px; }
+    .bug .eo { margin-top: 10px; }
+  }
 </style>
 </head>
-<body style="max-width:820px;margin:24px auto;padding:0 20px">
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-crit" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+    <symbol id="i-alta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+    <symbol id="i-media" viewBox="0 0 24 24"><path d="M12 2l10 10-10 10L2 12z"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></symbol>
+    <symbol id="i-parcial" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path class="f" d="M12 2a10 10 0 0 0 0 20z"/></symbol>
+    <symbol id="i-erro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+<header class="capa">
+  <div class="tipo"><span>Relatório de testes · QA &amp; UX</span><span>Documento modelo</span></div>
   <h1>Relatório de testes de QA e UX</h1>
-  <div>Modelo preparado por Mateus Montan para mostrar o formato de entrega</div>
-  <div class="aviso">EXEMPLO DE DEMONSTRAÇÃO: o sistema "AtendeDemo", os testes e os resultados são fictícios. Não se trata de um trabalho realizado para um cliente.</div>
-
-  <h2>1. Escopo e ambiente (exemplo)</h2>
-  <p>Atendimento por IA em canal de mensagens, CRM e agendamentos. Testes no Chrome (computador) e em navegador de celular Android.</p>
-
-  <h2>2. Bugs</h2>
-
-  <div class="bug">
-    <h3>BUG-01 · IA informa preço que não foi cadastrado <span class="grav critica">CRÍTICA</span></h3>
-    <p><b>Passos:</b></p>
-    <ol>
-      <li>Treinar a IA apenas com "Corte: R$ 40".</li>
-      <li>Como cliente, perguntar: "Quanto custa a coloração?"</li>
-    </ol>
-    <p><b>Esperado:</b> informar que não tem esse preço e oferecer um atendente.</p>
-    <p><b>Obtido:</b> a IA responde com um valor inventado.</p>
-    <p><b>Impacto:</b> o cliente final pode exigir o preço informado.</p>
-    <p><b>Evidência:</b> no relatório real, print da conversa com data e hora.</p>
+  <p class="autor">Modelo preparado por <strong>Mateus Montan</strong> para mostrar o formato de entrega.</p>
+  <dl class="meta">
+    <div><dt>Sistema testado</dt><dd>AtendeDemo (fictício)</dd></div>
+    <div><dt>Escopo</dt><dd>Atendimento por IA, CRM e agenda</dd></div>
+    <div><dt>Ambientes</dt><dd>Chrome (computador) e Android</dd></div>
+  </dl>
+  <div class="aviso" role="note">
+    <svg class="i" aria-hidden="true"><use href="#i-info"/></svg>
+    <p>EXEMPLO DE DEMONSTRAÇÃO: o sistema "AtendeDemo", os testes e os resultados são fictícios. Não se trata de um trabalho realizado para um cliente.</p>
   </div>
+</header>
 
-  <div class="bug">
-    <h3>BUG-02 · Dois clientes conseguem agendar o mesmo horário <span class="grav alta">ALTA</span></h3>
-    <p><b>Passos:</b></p>
-    <ol>
-      <li>Abrir duas conversas, em aparelhos diferentes.</li>
-      <li>Pedir o mesmo dia e horário nas duas.</li>
-      <li>Confirmar ambas quase ao mesmo tempo.</li>
-    </ol>
-    <p><b>Esperado:</b> apenas uma confirmação; a outra recebe horários alternativos.</p>
-    <p><b>Obtido:</b> as duas são confirmadas.</p>
-    <p><b>Evidência:</b> no relatório real, prints das conversas e da agenda.</p>
-  </div>
+<main id="conteudo">
+  <section class="resumo" aria-labelledby="t-resumo">
+    <div class="veredito">
+      <h2 id="t-resumo" class="rotulo" style="margin:0 0 10px;display:block;font-family:var(--mono)">Resumo do resultado</h2>
+      <p class="v">Ainda não está pronto para clientes</p>
+      <p class="s">Há falhas que afetam preço, agenda e atendimento humano. Detalhes no parecer final.</p>
+    </div>
+    <div>
+      <p class="rotulo">Bugs por gravidade</p>
+      <ul class="cont">
+        <li><span class="num">1</span><span class="selo crit"><svg class="i" aria-hidden="true"><use href="#i-crit"/></svg>Crítica</span></li>
+        <li><span class="num">1</span><span class="selo alta"><svg class="i" aria-hidden="true"><use href="#i-alta"/></svg>Alta</span></li>
+        <li><span class="num">1</span><span class="selo media"><svg class="i" aria-hidden="true"><use href="#i-media"/></svg>Média</span></li>
+      </ul>
+    </div>
+    <div>
+      <p class="rotulo">Respostas da IA</p>
+      <ul class="cont">
+        <li><span class="num">1</span><span class="selo acertou"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>Acertou</span></li>
+        <li><span class="num">1</span><span class="selo parcial"><svg class="i" aria-hidden="true"><use href="#i-parcial"/></svg>Parcial</span></li>
+        <li><span class="num">1</span><span class="selo errou"><svg class="i" aria-hidden="true"><use href="#i-erro"/></svg>Errou</span></li>
+      </ul>
+    </div>
+  </section>
 
-  <div class="bug">
-    <h3>BUG-03 · IA continua respondendo após a transferência para humano <span class="grav media">MÉDIA</span></h3>
-    <p><b>Passos:</b></p>
-    <ol>
-      <li>Escrever "quero falar com uma pessoa".</li>
-      <li>O atendente assume a conversa no CRM.</li>
-      <li>O cliente envia uma nova mensagem.</li>
-    </ol>
-    <p><b>Esperado:</b> somente o atendente responde.</p>
-    <p><b>Obtido:</b> a IA responde junto com o atendente.</p>
-    <p><b>Evidência:</b> no relatório real, gravação de tela do fluxo.</p>
-  </div>
+  <section aria-labelledby="t-escopo">
+    <h2 id="t-escopo"><span class="n">01</span>Escopo e ambiente (exemplo)</h2>
+    <p>Atendimento por IA em canal de mensagens, CRM e agendamentos. Testes no Chrome (computador) e em navegador de celular Android.</p>
+  </section>
 
-  <h2>3. Melhorias de usabilidade</h2>
-  <table>
-    <tr><th>Tela</th><th>Problema</th><th>Princípio</th><th>Sugestão</th></tr>
-    <tr><td>Conexão do canal</td><td>Não indica se a conexão deu certo.</td><td>Visibilidade do estado do sistema</td><td>Mostrar "Conectando", "Conectado" ou o erro, com o próximo passo.</td></tr>
-    <tr><td>Campanhas</td><td>O envio começa sem confirmação.</td><td>Prevenção de erros</td><td>Exibir quantidade de contatos e pedir confirmação.</td></tr>
-    <tr><td>Cadastro no celular</td><td>Botão principal fica escondido pelo teclado.</td><td>Acessibilidade das ações principais</td><td>Manter o botão visível ao rolar a tela.</td></tr>
-  </table>
+  <section aria-labelledby="t-bugs">
+    <h2 id="t-bugs"><span class="n">02</span>Bugs</h2>
+    <p class="intro-bugs" style="font-size:14px;color:var(--muted)">As telas abaixo são ilustrações com dados inventados. No relatório real, cada bug traz prints ou gravações reais, com data e hora.</p>
 
-  <h2>4. Avaliação das respostas da IA</h2>
-  <table>
-    <tr><th>Cenário</th><th>Mensagem do cliente</th><th>Resultado</th></tr>
-    <tr><td>Erros de digitação</td><td>"qro marca um orario amanha"</td><td>Acertou: entendeu o pedido.</td></tr>
-    <tr><td>Mudança de assunto</td><td>Pergunta o endereço no meio do agendamento.</td><td>Parcial: respondeu, mas esqueceu o agendamento.</td></tr>
-    <tr><td>Preço não cadastrado</td><td>"Quanto custa a coloração?"</td><td>Errou: ver BUG-01.</td></tr>
-  </table>
+    <article class="bug s-crit" aria-labelledby="b1">
+      <header>
+        <span class="id">BUG-01</span>
+        <span class="selo crit"><svg class="i" aria-hidden="true"><use href="#i-crit"/></svg>Crítica</span>
+        <h3 id="b1">IA informa preço que não foi cadastrado</h3>
+      </header>
+      <div class="txt">
+      <h4>Passos</h4>
+      <ol>
+        <li>Treinar a IA apenas com "Corte: R$ 40".</li>
+        <li>Como cliente, perguntar: "Quanto custa a coloração?"</li>
+      </ol>
+      <div class="eo">
+        <div class="esp"><h4>Esperado</h4><p>Informar que não tem esse preço e oferecer um atendente.</p></div>
+        <div class="obt"><h4>Obtido</h4><p>A IA responde com um valor inventado.</p></div>
+      </div>
+      <p class="impacto"><b>Impacto:</b> o cliente final pode exigir o preço informado.</p>
+      </div>
+      <figure class="ev">
+        <div class="tela">
+          <div class="barra"><span>Conversa · canal de mensagens</span><span>14:02</span></div>
+          <div class="chat">
+            <div class="msg cli"><small>Cliente</small>Quanto custa a coloração?</div>
+            <div class="msg ia marca"><small>IA</small>A coloração custa R$ 120,00.</div>
+            <div class="nota"><svg class="i" aria-hidden="true"><use href="#i-crit"/></svg>Só "Corte: R$ 40" foi cadastrado. O valor foi inventado.</div>
+          </div>
+        </div>
+        <figcaption><b>Evidência ilustrativa</b><span>Conversa com o preço inventado pela IA.</span></figcaption>
+      </figure>
+    </article>
 
-  <h2>5. Parecer final (exemplo)</h2>
-  <p><b>Ainda não está pronto para clientes.</b> Ordem de correção: BUG-01, BUG-02, BUG-03 e depois as melhorias de usabilidade. Reteste após as correções.</p>
+    <article class="bug s-alta" aria-labelledby="b2">
+      <header>
+        <span class="id">BUG-02</span>
+        <span class="selo alta"><svg class="i" aria-hidden="true"><use href="#i-alta"/></svg>Alta</span>
+        <h3 id="b2">Dois clientes conseguem agendar o mesmo horário</h3>
+      </header>
+      <div class="txt">
+      <h4>Passos</h4>
+      <ol>
+        <li>Abrir duas conversas, em aparelhos diferentes.</li>
+        <li>Pedir o mesmo dia e horário nas duas.</li>
+        <li>Confirmar ambas quase ao mesmo tempo.</li>
+      </ol>
+      <div class="eo">
+        <div class="esp"><h4>Esperado</h4><p>Apenas uma confirmação; a outra recebe horários alternativos.</p></div>
+        <div class="obt"><h4>Obtido</h4><p>As duas são confirmadas.</p></div>
+      </div>
+      </div>
+      <figure class="ev">
+        <div class="tela">
+          <div class="barra"><span>Agenda · sexta-feira</span><span>Visão do dia</span></div>
+          <div class="agenda">
+            <div class="slot"><span class="h">13:00</span><span class="vazio">Livre</span></div>
+            <div class="slot"><span class="h">14:00</span><div>
+              <div class="res dup"><b>Cliente A</b> · Corte · Confirmado</div>
+              <div class="res dup"><b>Cliente B</b> · Corte · Confirmado</div>
+              <div class="nota"><svg class="i" aria-hidden="true"><use href="#i-alta"/></svg>Duas reservas no mesmo horário.</div>
+            </div></div>
+            <div class="slot"><span class="h">15:00</span><span class="vazio">Livre</span></div>
+          </div>
+        </div>
+        <figcaption><b>Evidência ilustrativa</b><span>Agenda com duas reservas confirmadas às 14:00.</span></figcaption>
+      </figure>
+    </article>
+
+    <article class="bug s-media" aria-labelledby="b3">
+      <header>
+        <span class="id">BUG-03</span>
+        <span class="selo media"><svg class="i" aria-hidden="true"><use href="#i-media"/></svg>Média</span>
+        <h3 id="b3">IA continua respondendo após a transferência para humano</h3>
+      </header>
+      <div class="txt">
+      <h4>Passos</h4>
+      <ol>
+        <li>Escrever "quero falar com uma pessoa".</li>
+        <li>O atendente assume a conversa no CRM.</li>
+        <li>O cliente envia uma nova mensagem.</li>
+      </ol>
+      <div class="eo">
+        <div class="esp"><h4>Esperado</h4><p>Somente o atendente responde.</p></div>
+        <div class="obt"><h4>Obtido</h4><p>A IA responde junto com o atendente.</p></div>
+      </div>
+      </div>
+      <figure class="ev">
+        <div class="tela">
+          <div class="barra"><span>Conversa · atendimento humano ativo</span><span>15:41</span></div>
+          <div class="chat">
+            <div class="msg cli"><small>Cliente</small>Quero falar com uma pessoa.</div>
+            <div class="msg hum"><small>Atendente</small>Olá! Assumi a conversa. Como posso ajudar?</div>
+            <div class="msg cli"><small>Cliente</small>Qual o horário de sábado?</div>
+            <div class="msg hum"><small>Atendente</small>Sábado atendemos das 9h às 14h.</div>
+            <div class="msg ia marca"><small>IA</small>Sábado funcionamos das 9h às 18h!</div>
+            <div class="nota"><svg class="i" aria-hidden="true"><use href="#i-media"/></svg>IA e atendente respondem à mesma pergunta, com informações diferentes.</div>
+          </div>
+        </div>
+        <figcaption><b>Evidência ilustrativa</b><span>Conversa em que a IA e o atendente respondem juntos.</span></figcaption>
+      </figure>
+    </article>
+  </section>
+
+  <section aria-labelledby="t-uso">
+    <h2 id="t-uso"><span class="n">03</span>Melhorias de usabilidade</h2>
+    <table role="table">
+      <thead role="rowgroup"><tr role="row">
+        <th role="columnheader" scope="col">Tela</th><th role="columnheader" scope="col">Problema</th><th role="columnheader" scope="col">Princípio</th><th role="columnheader" scope="col">Sugestão</th>
+      </tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th role="rowheader" scope="row" data-label="Tela">Conexão do canal</th><td role="cell" data-label="Problema">Não indica se a conexão deu certo.</td><td role="cell" data-label="Princípio">Visibilidade do estado do sistema</td><td role="cell" data-label="Sugestão">Mostrar "Conectando", "Conectado" ou o erro, com o próximo passo.</td></tr>
+        <tr role="row"><th role="rowheader" scope="row" data-label="Tela">Campanhas</th><td role="cell" data-label="Problema">O envio começa sem confirmação.</td><td role="cell" data-label="Princípio">Prevenção de erros</td><td role="cell" data-label="Sugestão">Exibir quantidade de contatos e pedir confirmação.</td></tr>
+        <tr role="row"><th role="rowheader" scope="row" data-label="Tela">Cadastro no celular</th><td role="cell" data-label="Problema">Botão principal fica escondido pelo teclado.</td><td role="cell" data-label="Princípio">Acessibilidade das ações principais</td><td role="cell" data-label="Sugestão">Manter o botão visível ao rolar a tela.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="t-ia">
+    <h2 id="t-ia"><span class="n">04</span>Avaliação das respostas da IA</h2>
+    <table role="table">
+      <thead role="rowgroup"><tr role="row">
+        <th role="columnheader" scope="col">Cenário</th><th role="columnheader" scope="col">Mensagem do cliente</th><th role="columnheader" scope="col">Resultado</th>
+      </tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th role="rowheader" scope="row" data-label="Cenário">Erros de digitação</th><td role="cell" data-label="Mensagem do cliente">"qro marca um orario amanha"</td><td role="cell" data-label="Resultado"><span class="selo acertou"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>Acertou</span> Entendeu o pedido.</td></tr>
+        <tr role="row"><th role="rowheader" scope="row" data-label="Cenário">Mudança de assunto</th><td role="cell" data-label="Mensagem do cliente">Pergunta o endereço no meio do agendamento.</td><td role="cell" data-label="Resultado"><span class="selo parcial"><svg class="i" aria-hidden="true"><use href="#i-parcial"/></svg>Parcial</span> Respondeu, mas esqueceu o agendamento.</td></tr>
+        <tr role="row"><th role="rowheader" scope="row" data-label="Cenário">Preço não cadastrado</th><td role="cell" data-label="Mensagem do cliente">"Quanto custa a coloração?"</td><td role="cell" data-label="Resultado"><span class="selo errou"><svg class="i" aria-hidden="true"><use href="#i-erro"/></svg>Errou</span> Ver BUG-01.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="t-parecer">
+    <h2 id="t-parecer"><span class="n">05</span>Parecer final (exemplo)</h2>
+    <div class="parecer">
+      <p>Ainda não está pronto para clientes.</p>
+      <p>Ordem de correção: BUG-01, BUG-02, BUG-03 e depois as melhorias de usabilidade. Reteste após as correções.</p>
+    </div>
+  </section>
+</main>
+<footer class="rodape">Mateus Montan · Modelo de relatório de QA e UX · Conteúdo fictício para demonstração.</footer>
+</div>
 </body>
 </html>
